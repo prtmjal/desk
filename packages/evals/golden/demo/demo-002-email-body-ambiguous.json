@@ -705,6 +705,7 @@
     },
     "model": "synthetic",
     "promptVersion": "extract-order.v1",
-    "recordedAt": "2026-11-07T00:00:00.000Z"
+    "recordedAt": "2026-11-07T00:00:00.000Z",
+    "rerank": {}
   }
 }

@@ -52,7 +52,6 @@
       "upc": "012345678936",
       "mpn": "30-074",
       "description": "Yellow Wing Wire Connectors 100/Box",
-      "extra": "wire nuts wing nuts twist-on connectors 18-10 AWG",
       "active": true,
       "pack": {
         "baseUom": "BX",
@@ -68,7 +67,6 @@
       "upc": "012345678943",
       "mpn": "30-076",
       "description": "Red Wing Wire Connectors 100/Box",
-      "extra": "wire nuts wing nuts twist-on connectors 18-8 AWG",
       "active": true,
       "pack": {
         "baseUom": "BX",

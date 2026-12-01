@@ -1,22 +1,16 @@
 # Eval results
 
-Append-only log written by `pnpm evals --write` (plan §7.3 #5, §7.6). The release gate: header and line
-field accuracy ≥ 95%, line-match accuracy ≥ 90%, zero false auto-posts, mean cost per document under
-budget (`DESK_MODEL_BUDGET_USD_PER_DOC`, $0.15 in Phase 1, $0.10 at MVP), and no regression against the
-previous entry for the same set.
+Appended by `pnpm --filter @desk/evals exec tsx src/cli.ts --write` (offline) or with `--live --record`.
 
-Sets:
-- `demo` — 4 synthetic, fully labeled cases with cached outputs (offline CI gate). Not evidence of real-world accuracy.
-- `<tenant>` — built from each prospect's real POs during the free audit (plan §5.4) and from the first 50
-  confirmed orders per live tenant (plan §6.6). Real documents never leave the private golden store; only
-  the scores are recorded here.
+**Read this first:** the `demo` set is four synthetic cases with recorded model outputs. It proves the
+harness, the scorer and the deterministic layers work and guards against regressions in CI. It is
+**not** a measurement of extraction accuracy. The Phase 1 bar (plan §7.5: ≥95% field accuracy and
+≥90% line-match accuracy on a 100-document mixed golden set, cost under $0.15 per document) has not
+been measured yet: it needs real purchase orders from prospects and an `ANTHROPIC_API_KEY`.
 
-Phase 1 is done when a 100-document mixed set (clean PDF, scanned, Excel, email body, handwritten photo,
-adversarial) from at least 5 prospects passes the gate in live mode.
+## 2026-11-10 — set `demo` (cached)
 
-## 2026-12-01 — set `demo` (cached)
-
-- Prompts: extract-order.v1, classify.v1, rerank.v1 · Model: cached · Ref: 3c32d82
+- Prompts: extract-order.v1, classify.v1, rerank.v1 · Model: cached · Ref: 90f1f99
 - Gate: **PASS**
 
 | Metric | Value |
