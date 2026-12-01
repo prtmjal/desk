@@ -62,8 +62,8 @@ export const DEMO_ITEMS: CatalogItem[] = [
   { id: "i1", sku: "THHN-12-BLK-500", upc: "012345678905", mpn: "T12BK500", description: "THHN 12 AWG Stranded Copper Wire Black 500ft Spool", active: true, pack: { baseUom: "EA", factors: { CS: 4 } }, listPrice: 89.5 },
   { id: "i2", sku: "THHN-12-RED-500", upc: "012345678912", mpn: "T12RD500", description: "THHN 12 AWG Stranded Copper Wire Red 500ft Spool", active: true, pack: { baseUom: "EA", factors: { CS: 4 } }, listPrice: 89.5 },
   { id: "i3", sku: "EMT-075-10", upc: "012345678929", mpn: "EMT34", description: '3/4" EMT Conduit 10ft', active: true, pack: { baseUom: "EA", factors: { BD: 100 }, multipleOf: 10 }, listPrice: 6.1 },
-  { id: "i4", sku: "WN-YEL-100", upc: "012345678936", mpn: "30-074", description: "Yellow Wing Wire Connectors 100/Box", active: true, pack: { baseUom: "BX", factors: { CS: 10 } }, listPrice: 7.25 },
-  { id: "i5", sku: "WN-RED-100", upc: "012345678943", mpn: "30-076", description: "Red Wing Wire Connectors 100/Box", active: true, pack: { baseUom: "BX", factors: { CS: 10 } }, listPrice: 7.25 },
+  { id: "i4", sku: "WN-YEL-100", upc: "012345678936", mpn: "30-074", description: "Yellow Wing Wire Connectors 100/Box", extra: "wire nuts wing nuts twist-on connectors 18-10 AWG", active: true, pack: { baseUom: "BX", factors: { CS: 10 } }, listPrice: 7.25 },
+  { id: "i5", sku: "WN-RED-100", upc: "012345678943", mpn: "30-076", description: "Red Wing Wire Connectors 100/Box", extra: "wire nuts wing nuts twist-on connectors 18-8 AWG", active: true, pack: { baseUom: "BX", factors: { CS: 10 } }, listPrice: 7.25 },
   { id: "i6", sku: "BOX-4SQ-D", upc: "012345678950", mpn: "52171-K", description: '4" Square Box 2-1/8" Deep Steel', active: true, pack: { baseUom: "EA", factors: { CS: 50 } }, listPrice: 2.4 },
   { id: "i8", sku: "GFCI-20-WH", upc: "012345678967", mpn: "GFNT2-W", description: "20A GFCI Receptacle White Tamper Resistant", active: true, pack: { baseUom: "EA", factors: { BX: 10 } }, listPrice: 18.9 },
 ];

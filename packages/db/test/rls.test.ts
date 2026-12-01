@@ -8,6 +8,19 @@ import { createTestDb, type TestContext } from "./pglite.js";
 const TENANT_A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const TENANT_B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
+
+/** Drizzle wraps driver errors ("Failed query: ..." with the Postgres error in .cause); match the whole chain. */
+function fullMessage(e: unknown): string {
+  let out = "";
+  let cur: unknown = e;
+  while (cur && typeof cur === "object") {
+    out += " " + String((cur as { message?: unknown }).message ?? "");
+    cur = (cur as { cause?: unknown }).cause;
+  }
+  return out;
+}
+const matching = (re: RegExp) => (e: unknown) => re.test(fullMessage(e));
+
 let ctx: TestContext;
 
 beforeAll(async () => {
@@ -86,7 +99,7 @@ describe("row-level security", () => {
       withTenant(ctx.db, TENANT_A, (tx) =>
         tx.insert(items).values(withItemKeys({ tenantId: TENANT_B, sku: "SNEAKY", description: "cross-tenant write" })),
       ),
-    ).rejects.toThrow(/row-level security/i);
+    ).rejects.toSatisfy(matching(/row-level security/i));
 
     // Nothing landed for either tenant.
     const bItems = await withTenant(ctx.db, TENANT_B, (tx) => tx.select().from(items));
@@ -116,8 +129,8 @@ describe("row-level security", () => {
   });
 
   it("rejects an invalid tenant id before touching the database", async () => {
-    await expect(withTenant(ctx.db, "not-a-uuid", async () => 1)).rejects.toThrow(/UUID/);
-    await expect(withTenant(ctx.db, "'; drop table items; --", async () => 1)).rejects.toThrow(/UUID/);
+    await expect(withTenant(ctx.db, "not-a-uuid", async () => 1)).rejects.toSatisfy(matching(/UUID/));
+    await expect(withTenant(ctx.db, "'; drop table items; --", async () => 1)).rejects.toSatisfy(matching(/UUID/));
   });
 });
 
@@ -127,7 +140,7 @@ describe("idempotency constraints", () => {
       withTenant(ctx.db, TENANT_A, (tx) =>
         tx.insert(items).values(withItemKeys({ tenantId: TENANT_A, sku: "A-100", description: "dupe" })),
       ),
-    ).rejects.toThrow(/items_tenant_sku_uq|duplicate key/i);
+    ).rejects.toSatisfy(matching(/items_tenant_sku_uq|duplicate key/i));
 
     await withTenant(ctx.db, TENANT_B, (tx) =>
       tx.insert(items).values(withItemKeys({ tenantId: TENANT_B, sku: "A-100", description: "B's own A-100" })),
@@ -149,13 +162,13 @@ describe("idempotency constraints", () => {
       withTenant(ctx.db, TENANT_A, (tx) =>
         tx.insert(inboundMessages).values({ tenantId: TENANT_A, messageId: "<m1@example.com>" }),
       ),
-    ).rejects.toThrow(/inbound_messages_tenant_message_uq|duplicate key/i);
+    ).rejects.toSatisfy(matching(/inbound_messages_tenant_message_uq|duplicate key/i));
 
     await expect(
       withTenant(ctx.db, TENANT_A, (tx) =>
         tx.insert(documents).values({ tenantId: TENANT_A, filename: "po-again.pdf", hash: "deadbeef" }),
       ),
-    ).rejects.toThrow(/documents_tenant_hash_uq|duplicate key/i);
+    ).rejects.toSatisfy(matching(/documents_tenant_hash_uq|duplicate key/i));
 
     // Same message id for tenant B is fine.
     await withTenant(ctx.db, TENANT_B, (tx) =>
@@ -173,7 +186,7 @@ describe("idempotency constraints", () => {
       withTenant(ctx.db, TENANT_A, (tx) =>
         tx.insert(orders).values({ tenantId: TENANT_A, customerId: custId, poNumber: "PO-1", status: "needs_review" }),
       ),
-    ).rejects.toThrow(/orders_tenant_customer_po_uq|duplicate key/i);
+    ).rejects.toSatisfy(matching(/orders_tenant_customer_po_uq|duplicate key/i));
 
     await withTenant(ctx.db, TENANT_A, async (tx) => {
       await tx.update(orders).set({ status: "rejected" });

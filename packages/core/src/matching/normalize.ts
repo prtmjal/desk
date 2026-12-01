@@ -73,6 +73,8 @@ export function normalizeDimensions(text: string): string {
   return text
     .replace(/(\d+)\s*-\s*(\d+)\/(\d+)/g, (_m, w, n, d) => String(Number(w) + Number(n) / Number(d)))
     .replace(/(\d+)\/(\d+)\s*(?:"|in\b|inch(?:es)?\b)/gi, (_m, n, d) => `${Number(n) / Number(d)}in`)
+    // Bare fractions ("3/4 EMT") become decimals so they meet their inch-marked catalog twins ("3/4\" EMT" → 0.75in).
+    .replace(/\b(\d{1,2})\/(\d{1,2})\b(?![\/\d])/g, (m, n, d) => (Number(d) > 1 && Number(n) < Number(d) ? String(Number(n) / Number(d)) : m))
     .replace(/(\d+(?:\.\d+)?)\s*(?:"|inch(?:es)?\b)/gi, "$1in")
     .replace(/(\d+(?:\.\d+)?)\s*(?:'|ft\b|feet\b|foot\b)/gi, "$1ft");
 }

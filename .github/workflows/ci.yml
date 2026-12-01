@@ -43,12 +43,11 @@ jobs:
       - name: Test
         run: pnpm test
 
-      # Evals are a stub until the golden set exists (plan §7.5 Phase 1).
-      # Allowed to fail so a missing dataset does not block unrelated changes;
-      # remove continue-on-error once the eval runner reports real scores.
-      - name: Evals (stub)
+      # Release gate (plan §7.3 #5): runs offline against cached extraction outputs in
+      # packages/evals/golden, so it needs no API key and spends nothing. Fails the build on
+      # accuracy below threshold, any false auto-post, or regression against docs/EVALS.md.
+      - name: Evals gate
         run: pnpm evals
-        continue-on-error: true
 
       # The marketing site must build with no Clerk/Stripe keys at all;
       # only public, non-secret values are provided here.
