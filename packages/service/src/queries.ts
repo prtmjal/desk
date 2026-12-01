@@ -65,8 +65,11 @@ export async function listCustomers(deps: D, tenantId: string, opts: { q?: strin
     const rows = await tx
       .select({
         c: customers,
-        aliasCount: sql<number>`(select count(*)::int from ${aliases} where ${aliases.customerId} = ${customers.id})`,
-        orderCount: sql<number>`(select count(*)::int from ${orders} where ${orders.customerId} = ${customers.id})`,
+        // Correlated subqueries need the outer column qualified by hand: with a single-table
+        // select Drizzle renders `${customers.id}` as a bare "id", which inside the subquery
+        // resolves to the alias/order row's own id and counts nothing.
+        aliasCount: sql<number>`(select count(*)::int from ${aliases} a where a.customer_id = ${customers}.id)`,
+        orderCount: sql<number>`(select count(*)::int from ${orders} o where o.customer_id = ${customers}.id)`,
       })
       .from(customers)
       .where(and(eq(customers.tenantId, tenantId), q ? or(ilike(customers.name, `%${q}%`), ilike(customers.accountNumber, `%${q}%`)) : undefined))
