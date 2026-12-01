@@ -1,50 +1,47 @@
-# DESK — AI order desk for SMB distributors and light manufacturers
+# DESK
 
-Every customer order your team receives, in whatever messy format, becomes a correct sales order in your ERP
-within a minute, and your team only touches the exceptions. The plan of record is [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md).
+An AI order desk for small and mid-size wholesale distributors: it reads customer purchase orders
+(email, PDF, spreadsheet, photo), matches them to your items and customers, validates price, stock and
+units against your ERP, and posts a sales order. People only touch the exceptions, and every
+correction is remembered for that customer.
 
-## Status (Phase 1 → 2)
+- Plan: [docs/MASTER_PLAN.md](docs/MASTER_PLAN.md)
+- Where the build stands: [docs/STATUS.md](docs/STATUS.md)
+- **Launch checklist: [docs/runbooks/LAUNCH.md](docs/runbooks/LAUNCH.md)**
+- Setup, service by service: [docs/runbooks/SETUP.md](docs/runbooks/SETUP.md)
+- Decisions: [docs/DECISIONS.md](docs/DECISIONS.md) · Eval results: [docs/EVALS.md](docs/EVALS.md)
 
-| Area | State |
-|---|---|
-| Monorepo, CI, typecheck/test/eval gate | done |
-| Core contract (`ExtractionOutput`, `OrderDraft`), matching L0/L1/L2/L4, UoM, rules, customer ID | done, 36 tests |
-| Extraction pipeline (Anthropic structured output, normalizer for PDF/images/XLSX/CSV/DOCX/email) | done, 13 tests; live runs need `ANTHROPIC_API_KEY` |
-| Database schema, RLS, PGlite tests, pg_trgm catalog index | done, 22 tests |
-| ERP connectors | mock + CSV export; first real ERP in Phase 2 |
-| Evals: golden format, scorer, gate, prospect report | done; real golden sets still to be collected |
-| Web: marketing site, pricing, security, waitlist, Clerk-gated app shell | done; review queue UI is Phase 2 |
-| Inbound email, durable jobs, storage, billing meters | Phase 2 |
+## Try it in two commands
 
-## Quick start
-
-```bash
+```sh
 pnpm install
-pnpm test            # all packages (PGlite-backed db tests included)
-pnpm evals           # offline release gate on packages/evals/golden/demo
-pnpm --filter @desk/web dev   # marketing site + app shell on :3000 (no keys needed)
+pnpm demo        # http://localhost:3000/app — no accounts, sample distributor, offline parser
 ```
 
-Run a prospect's POs (plan §5.4):
+Upload a text file like this and walk it through review:
 
-```bash
-pnpm replay --items ./acme/items.csv --customers ./acme/customers.csv --dir ./acme/pos --report "Acme Electric" --erp "QuickBooks Online" --out ./acme/out
 ```
-
-This writes one result JSON per document, `drafts.json`, and `report.md` (the one-page accuracy report).
-`pnpm import-items --file items.csv` previews item-master coverage (UPC/MPN/price presence, SKU collisions).
+PO# HP-4471
+20 EA EMT-075-10 3/4 EMT conduit @ 9.80
+3 EA HP-BRK30 30 amp 2 pole breaker @ 26.00
+10 BDL EMT-050-10 1/2 emt @ 61.50
+```
 
 ## Layout
 
-```
-apps/web            Next.js 16 app: marketing, pricing, security, waitlist, Clerk-gated /app shell
-packages/core       zod schemas, matching engine, UoM, customer identification, validation + auto-post rules
-packages/extract    normalizer, prompts (versioned), Anthropic client, pipeline, FakeLlm for tests
-packages/erp        connector interface, MockConnector, CsvConnector, item/customer CSV parsers
-packages/db         Drizzle schema, migrations, RLS, withTenant(), PgCatalogIndex, seed, PGlite tests
-packages/evals      golden-set format, scorer, release gate, prospect report
-scripts             replay, import-items
-docs                MASTER_PLAN.md, DECISIONS.md, EVALS.md, research/calls, runbooks
-```
+| Path | What |
+|---|---|
+| `apps/web` | Next.js app: marketing site, the application, webhooks |
+| `packages/core` | Order schema (zod), matching engine, rules engine. Pure, no I/O |
+| `packages/extract` | Document normalization, versioned prompts, model client, pipeline |
+| `packages/erp` | Connector interface; QuickBooks Online, CSV, mock |
+| `packages/db` | Drizzle schema, migrations, row-level security |
+| `packages/service` | Application layer: intake, review, posting, learning, metrics |
+| `packages/evals` | Golden sets, scorer, release gate |
+| `scripts` | CLIs: replay POs for a prospect, import an item master |
 
-Environment variables: see `.env.example`. Nothing in Phase 0–1 requires third-party accounts except a Claude API key for live extraction.
+## Commands
+
+`pnpm dev` · `pnpm demo` · `pnpm test` · `pnpm evals` · `pnpm typecheck` · `pnpm lint` · `pnpm db:migrate` · `pnpm replay` · `pnpm preflight` · `pnpm stripe:setup`
+
+Requires Node 22 and pnpm 10.

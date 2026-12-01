@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, development]
   pull_request:
 
 concurrency:
@@ -43,13 +43,11 @@ jobs:
       - name: Test
         run: pnpm test
 
-      # Release gate (plan §7.3 #5): runs offline against cached extraction outputs in
-      # packages/evals/golden, so it needs no API key and spends nothing. Fails the build on
-      # accuracy below threshold, any false auto-post, or regression against docs/EVALS.md.
-      - name: Evals gate
+      # Offline release gate on the demo golden set (cached model outputs, no API key, no cost).
+      - name: Evals
         run: pnpm evals
 
-      # The marketing site must build with no Clerk/Stripe keys at all;
+      # The whole app must build with no secrets at all (integrations are gated on env);
       # only public, non-secret values are provided here.
       - name: Build web
         run: pnpm --filter @desk/web build

@@ -704,6 +704,18 @@
     },
     "model": "synthetic",
     "promptVersion": "extract-order.v1",
-    "recordedAt": "2026-11-07T00:00:00.000Z"
+    "recordedAt": "2026-11-07T00:00:00.000Z",
+    "rerank": {
+      "1": {
+        "itemId": "i3",
+        "confidence": 0.93,
+        "reason": "3/4 EMT in 10 ft lengths is EMT-075-10"
+      },
+      "2": {
+        "itemId": "i4",
+        "confidence": 0.9,
+        "reason": "Yellow wing connectors; 'wing nuts' is trade slang for them"
+      }
+    }
   }
 }
