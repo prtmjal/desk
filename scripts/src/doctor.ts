@@ -149,7 +149,8 @@ export function formatReport(checks: Check[]): string {
   return lines.join("\n");
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// pathToFileURL handles Windows drive letters and backslashes; a bare template string does not.
+if (process.argv[1] && import.meta.url === (await import("node:url")).pathToFileURL(process.argv[1]).href) {
   const { values } = parseArgs({ options: { env: { type: "string" } } });
   const file = values.env ?? (existsSync("apps/web/.env.local") ? "apps/web/.env.local" : existsSync("../apps/web/.env.local") ? "../apps/web/.env.local" : null);
   const env: Env = { ...(file && existsSync(file) ? parseEnvFile(readFileSync(file, "utf8")) : {}), ...process.env };
